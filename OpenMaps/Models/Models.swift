@@ -211,7 +211,6 @@ enum PlaceCategory {
             MKPointOfInterestCategory.marina.rawValue: "مرسى",
             MKPointOfInterestCategory.winery.rawValue: "مصنع نبيذ",
             MKPointOfInterestCategory.brewery.rawValue: "مصنع جعة",
-            MKPointOfInterestCategory.distillery.rawValue: "معمل تقطير",
             MKPointOfInterestCategory.stadium.rawValue: "ملعب",
             MKPointOfInterestCategory.zoo.rawValue: "حديقة حيوان",
             MKPointOfInterestCategory.aquarium.rawValue: "أكواريوم",
@@ -221,7 +220,6 @@ enum PlaceCategory {
             MKPointOfInterestCategory.restroom.rawValue: "دورات مياه",
             MKPointOfInterestCategory.laundry.rawValue: "مغسلة",
             MKPointOfInterestCategory.carRental.rawValue: "تأجير سيارات",
-            MKPointOfInterestCategory.conventionCenter.rawValue: "مركز مؤتمرات",
         ]
         return map[raw]
     }

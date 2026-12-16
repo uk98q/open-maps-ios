@@ -49,7 +49,7 @@ struct ContentView: View {
             SheetContent(detent: $detent)
                 .environmentObject(state)
                 .presentationDetents([.height(150), .medium, .large], selection: $detent)
-                .presentationBackgroundInteraction(.enabled(upTo: .medium))
+                .presentationBackgroundInteraction(.enabled(upThrough: .medium))
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(26)
                 .interactiveDismissDisabled()

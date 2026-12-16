@@ -20,9 +20,9 @@ struct OpenMapView: UIViewRepresentable {
         map.showsUserLocation = true
         map.showsScale = true
         map.scaleBarUsesMetricSystem = state.unit == .metric
-        map.pitchEnabled = true
+        map.isPitchEnabled = true
         let region = state.visibleRegion
-        map.setCenterCoordinate(region.center,
+        map.setCenter(region.center,
                                 zoomLevel: Coordinator.zoom(for: region.span),
                                 animated: false)
         let longPress = UILongPressGestureRecognizer(
@@ -48,7 +48,7 @@ struct OpenMapView: UIViewRepresentable {
         if coordinator.lastCameraVersion != state.cameraVersion,
            let target = state.cameraTarget {
             coordinator.lastCameraVersion = state.cameraVersion
-            map.setCenterCoordinate(target.center,
+            map.setCenter(target.center,
                                     zoomLevel: Coordinator.zoom(for: target.span),
                                     animated: true)
         }
@@ -84,7 +84,7 @@ struct OpenMapView: UIViewRepresentable {
             routeSignature = "invalid"
             annotationSignature = "invalid"
             if let mapView {
-                if let routeOverlay { mapView.removeOverlay(routeOverlay) }
+                if let routeOverlay { mapView.remove(routeOverlay) }
                 routeOverlay = nil
                 let existing = (mapView.annotations ?? [])
                     .compactMap { $0 as? OpenPlaceAnnotation }
@@ -122,13 +122,13 @@ struct OpenMapView: UIViewRepresentable {
                 : "\(coordinates.count)|\(coordinates.first!.latitude)|\(coordinates.last!.latitude)"
             guard signature != routeSignature else { return }
             routeSignature = signature
-            if let routeOverlay { map.removeOverlay(routeOverlay) }
+            if let routeOverlay { map.remove(routeOverlay) }
             routeOverlay = nil
             guard coordinates.count > 1 else { return }
             var coords = coordinates
             let polyline = MLNPolyline(coordinates: &coords, count: UInt(coords.count))
             routeOverlay = polyline
-            map.addOverlay(polyline)
+            map.add(polyline)
         }
 
         // MARK: MLNMapViewDelegate
