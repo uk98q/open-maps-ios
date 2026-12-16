@@ -1,0 +1,69 @@
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build OpenMaps (unsigned)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Restore app icon
+        run: base64 -D -i scripts/icon-1024.png.b64 -o OpenMaps/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned iOS app
+        run: |
+          xcodebuild \
+            -project OpenMaps.xcodeproj \
+            -scheme OpenMaps \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/OpenMaps.app"
+          test -d "$APP_PATH"
+          rm -rf Payload OpenMaps-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry OpenMaps-unsigned.ipa Payload
+          ls -lh OpenMaps-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenMaps-unsigned-ipa
+          path: OpenMaps-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Publish IPA to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view latest-ipa >/dev/null 2>&1 || \
+            gh release create latest-ipa \
+              --title "OpenMaps IPA" \
+              --notes "Latest unsigned OpenMaps (خرائطي) IPA. Sign and install with SideStore or AltStore."
+          gh release upload latest-ipa OpenMaps-unsigned.ipa --clobber
