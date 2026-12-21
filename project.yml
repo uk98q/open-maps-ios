@@ -13,7 +13,10 @@ targets:
     type: application
     platform: iOS
     sources:
-      - OpenMaps
+      - path: OpenMaps/AthkarApp.swift
+      - path: OpenMaps/Data.swift
+      - path: OpenMaps/Prayer.swift
+      - path: OpenMaps/Assets.xcassets
     info:
       path: OpenMaps/Info.plist
       properties:
